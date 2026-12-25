@@ -8,6 +8,8 @@ An experimental Python & Qiskit research project exploring emergent spacetime, b
 3. **Hawking Radiation & Matched Filtering:** Isolated cores leak compressed micro-packets back into the active boundary layer. An observer knowing the core's energy/Greybody signature can filter true signals out of heavy Cosmic Microwave Background (CMB) thermal noise.
 4. **ER=EPR Non-Local Recovery:** Entangled parity registers (`shared_state`) allow a distant observer to heal boundary bit-flips and reconstruct scrambled quantum states across the event horizon.
 
+---
+
 ## Project Architecture & Experimental Results
 
 ### Phase 1: Asynchronous Spacetime Network (`network_sim.py`)
@@ -21,10 +23,18 @@ Simulates encoding a 12-bit payload inside an isolated core and recovering it th
 * **Signal-to-Noise Filtering:** Successfully decoded `12` true Hawking packets while blocking `89` false CMB thermal noise packets.
 * **ER=EPR Error Healing:** Automatically corrected `3` boundary bit-flips caused by vacuum/Unruh fluctuations, achieving **100% payload fidelity**.
 
-### Phase 3: Qiskit Quantum Circuit & Realistic QPU Noise (`quantum_circuit_sim.py`)
-Implements a 3-qubit Hayden-Preskill / ER=EPR recovery protocol benchmarked over `2048` shots against depolarizing gate errors, T1/T2 thermal relaxation, and 3% readout noise.
-* **Ideal Vacuum Recovery:** `2048/2048` (**100.00%**)
-* **Noisy QPU Recovery:** `1806/2048` (**88.18%**, `11.82%` thermal/gate decoherence loss)
+### Phase 3: Qiskit Quantum Circuits & Threshold Benchmarks (`2048` Shots)
+Implements Hayden-Preskill / ER=EPR recovery circuits tested against depolarizing gate errors, T1/T2 thermal relaxation, and horizon readout noise:
+
+| Experiment File | Architecture | Gate / Readout Noise Profile | Ideal Recovery | Noisy QPU Recovery | Residual Loss |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`quantum_circuit_sim.py`** (v1) | 3-Qubit Basic ER=EPR | High gate noise (`2.5%` CX), `3%` readout | 100.00% (`2048/2048`) | **88.18%** (`1806/2048`) | 11.82% |
+| **`quantum_circuit_sim.py`** (v2) | 5-Qubit Redundant Horizon | High gate noise (`2.5%` CX), `3%` readout | 100.00% (`2048/2048`) | **86.62%** (`1774/2048`) | 13.38% |
+| **`quantum_threshold_qec.py`** | 5-Qubit Redundant Horizon | Modern QPU (`0.6%` CX), heavy `5%` readout | 100.00% (`2048/2048`) | **91.55%** (`1875/2048`) | 8.45% |
+
+> **Key Takeaway (Quantum Threshold Theorem):** When 2-qubit gate noise is too high (`2.5%`), adding redundancy gates introduces more noise than majority voting removes (`88.18%` -> `86.62%`). Once gate errors drop below the fault-tolerance threshold (`0.6%`), the 5-qubit redundant horizon successfully suppresses heavy `5%` boundary readout noise, boosting recovery to **91.55%**.
+
+---
 
 ## Quick Start
 
@@ -40,8 +50,14 @@ python3 -m venv venv
 source venv/bin/activate
 pip install qiskit qiskit-aer
 python3 quantum_circuit_sim.py
+python3 quantum_threshold_qec.py
 ```
+
+## Future Roadmap
+- [ ] **Phase 4:** Protect the interior phase bit (`c[0]`) against phase-flip (`Z`) decoherence using a 9-qubit Shor-style surface/horizon code to push noisy recovery above 98%.
+- [ ] **Phase 5:** Execute `quantum_threshold_qec.py` on live IBM Quantum superconducting hardware via Qiskit Runtime.
 
 ## License
 MIT License
+
 
