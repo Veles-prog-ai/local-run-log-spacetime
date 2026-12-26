@@ -23,7 +23,7 @@ Simulates encoding a 12-bit payload inside an isolated core and recovering it th
 * **Signal-to-Noise Filtering:** Successfully decoded `12` true Hawking packets while blocking `89` false CMB thermal noise packets.
 * **ER=EPR Error Healing:** Automatically corrected `3` boundary bit-flips caused by vacuum/Unruh fluctuations, achieving **100% payload fidelity**.
 
-### Phase 3: Qiskit Quantum Circuits & Threshold Benchmarks (`2048` Shots)
+### Phases 3 & 4: Qiskit Quantum Circuits & Noise Benchmarks (`2048` Shots)
 Implements Hayden-Preskill / ER=EPR recovery circuits tested against depolarizing gate errors, T1/T2 thermal relaxation, and horizon readout noise:
 
 | Experiment File | Architecture | Gate / Readout Noise Profile | Ideal Recovery | Noisy QPU Recovery | Residual Loss |
@@ -31,8 +31,11 @@ Implements Hayden-Preskill / ER=EPR recovery circuits tested against depolarizin
 | **`quantum_circuit_sim.py`** (v1) | 3-Qubit Basic ER=EPR | High gate noise (`2.5%` CX), `3%` readout | 100.00% (`2048/2048`) | **88.18%** (`1806/2048`) | 11.82% |
 | **`quantum_circuit_sim.py`** (v2) | 5-Qubit Redundant Horizon | High gate noise (`2.5%` CX), `3%` readout | 100.00% (`2048/2048`) | **86.62%** (`1774/2048`) | 13.38% |
 | **`quantum_threshold_qec.py`** | 5-Qubit Redundant Horizon | Modern QPU (`0.6%` CX), heavy `5%` readout | 100.00% (`2048/2048`) | **91.55%** (`1875/2048`) | 8.45% |
+| **`quantum_shor_horizon_qec.py`** | 7-Qubit GHZ + Majority QEC | Modern QPU (`0.6%` CX), heavy `5%` readout | 100.00% (`2048/2048`) | **90.14%** (`1846/2048`) | 9.86% |
 
-> **Key Takeaway (Quantum Threshold Theorem):** When 2-qubit gate noise is too high (`2.5%`), adding redundancy gates introduces more noise than majority voting removes (`88.18%` -> `86.62%`). Once gate errors drop below the fault-tolerance threshold (`0.6%`), the 5-qubit redundant horizon successfully suppresses heavy `5%` boundary readout noise, boosting recovery to **91.55%**.
+> **Key Architectural Takeaways:**
+> * **Quantum Threshold Theorem:** When 2-qubit gate noise is too high (`2.5%`), adding redundancy gates introduces more noise than majority voting removes (`88.18%` -> `86.62%`). Once gate errors drop below the fault-tolerance threshold (`0.6%`), the 5-qubit redundant horizon suppresses heavy `5%` boundary readout noise, boosting recovery to **91.55%**.
+> * **Sensor Readout Trade-off (Phase 4):** Expanding the interior core into a 3-qubit GHZ phase-parity block (`90.14%`) reveals that single-shot GHZ parity checks amplify sensor readout noise (`5%` across 3 interior qubits), making the 5-qubit hybrid topology optimal unless repeated ancilla syndrome extraction is used.
 
 ---
 
@@ -44,20 +47,27 @@ python3 network_sim.py
 python3 qec_blackhole_sim.py
 ```
 
-### Phase 3 (Qiskit Simulation)
+### Phases 3 & 4 (Qiskit Simulation)
 ```bash
 python3 -m venv venv
 source venv/bin/activate
 pip install qiskit qiskit-aer
 python3 quantum_circuit_sim.py
 python3 quantum_threshold_qec.py
+python3 quantum_shor_horizon_qec.py
 ```
 
+## Theoretical Background & References
+This toy model translates concepts from holographic quantum gravity and quantum information theory into distributed systems simulations:
+* **Bulk/Boundary QEC:** Almheiri, A., Dong, X., & Harlow, D. (2015). *Bulk Locality and Quantum Error Correction in AdS/CFT*. [arXiv:1411.7041](https://arxiv.org)
+* **Black Hole Information Recovery:** Hayden, P., & Preskill, J. (2007). *Black holes as mirrors: quantum information in random subsystems*. [arXiv:0708.4025](https://arxiv.org)
+* **Holographic Tensor Codes:** Pastawski, F., Yoshida, B., Harlow, D., & Preskill, J. (2015). *Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence*. [arXiv:1503.06237](https://arxiv.org)
+* **Experimental Wormhole Teleportation:** Jafferis, D., et al. (2022). *Traversable wormhole dynamics on a quantum processor*. [Nature 612, 51–55](https://nature.com)
+
 ## Future Roadmap
-- [ ] **Phase 4:** Protect the interior phase bit (`c[0]`) against phase-flip (`Z`) decoherence using a 9-qubit Shor-style surface/horizon code to push noisy recovery above 98%.
+- [ ] **Phase 4B:** Implement repeated ancilla syndrome extraction to eliminate single-shot readout errors on the GHZ phase-parity block (`>96%` target fidelity).
 - [ ] **Phase 5:** Execute `quantum_threshold_qec.py` on live IBM Quantum superconducting hardware via Qiskit Runtime.
 
 ## License
 MIT License
-
 
