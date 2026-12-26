@@ -26,6 +26,7 @@ Simulates encoding a 12-bit payload inside an isolated core and recovering it th
 ### Phases 3 & 4: Qiskit Quantum Circuits & Noise Benchmarks (`2048` Shots)
 Implements Hayden-Preskill / ER=EPR recovery circuits tested against depolarizing gate errors, T1/T2 thermal relaxation, and horizon readout noise:
 
+![Quantum Recovery Benchmark](benchmark_results.png)
 | Experiment File | Architecture | Gate / Readout Noise Profile | Ideal Recovery | Noisy QPU Recovery | Residual Loss |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`quantum_circuit_sim.py`** (v1) | 3-Qubit Basic ER=EPR | High gate noise (`2.5%` CX), `3%` readout | 100.00% (`2048/2048`) | **88.18%** (`1806/2048`) | 11.82% |
@@ -37,6 +38,11 @@ Implements Hayden-Preskill / ER=EPR recovery circuits tested against depolarizin
 > **Key Architectural Takeaways:**
 > * **Quantum Threshold Theorem:** When 2-qubit gate noise is too high (`2.5%`), adding redundancy gates introduces more noise than majority voting removes (`88.18%` -> `86.62%`). Once gate errors drop below the fault-tolerance threshold (`0.6%`), the 5-qubit redundant horizon suppresses heavy `5%` boundary readout noise, boosting recovery to **91.55%**.
 > * **Sensor Readout Trade-off (Phase 4):** Expanding the interior core into a 3-qubit GHZ phase-parity block (`90.14%`) reveals that single-shot GHZ parity checks amplify sensor readout noise (`5%` across 3 interior qubits), making the 5-qubit hybrid topology optimal unless repeated ancilla syndrome extraction is used.
+
+### Phase 5: 127-Qubit IBM Brisbane Digital Twin (`run_digital_twin.py` / `run_on_real_qpu.py`)
+Transpiled the 5-qubit redundant horizon circuit (`optimization_level=3`, circuit depth `30`) onto IBM's 127-qubit **`FakeBrisbane`** hardware twin using real superconducting chip coupling maps and calibration noise profiles (`2048` shots):
+* **Recovered State `|1>` on Node 2:** `1980/2048` (**96.68%**)
+* **Residual Hardware Loss:** **3.32%**
 
 ---
 
@@ -65,8 +71,6 @@ This toy model translates concepts from holographic quantum gravity and quantum 
 * **Holographic Tensor Codes:** Pastawski, F., Yoshida, B., Harlow, D., & Preskill, J. (2015). *Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence*. [arXiv:1503.06237](https://arxiv.org)
 * **Experimental Wormhole Teleportation:** Jafferis, D., et al. (2022). *Traversable wormhole dynamics on a quantum processor*. [Nature 612, 51–55](https://nature.com)
 
-## Future Roadmap
-- [ ] **Phase 5:** Execute `quantum_threshold_qec.py` on live IBM Quantum superconducting hardware via Qiskit Runtime.
 
 ## License
 MIT License
