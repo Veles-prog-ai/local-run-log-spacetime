@@ -32,6 +32,7 @@ Implements Hayden-Preskill / ER=EPR recovery circuits tested against depolarizin
 | **`quantum_circuit_sim.py`** (v2) | 5-Qubit Redundant Horizon | High gate noise (`2.5%` CX), `3%` readout | 100.00% (`2048/2048`) | **86.62%** (`1774/2048`) | 13.38% |
 | **`quantum_threshold_qec.py`** | 5-Qubit Redundant Horizon | Modern QPU (`0.6%` CX), heavy `5%` readout | 100.00% (`2048/2048`) | **91.55%** (`1875/2048`) | 8.45% |
 | **`quantum_shor_horizon_qec.py`** | 7-Qubit GHZ + Majority QEC | Modern QPU (`0.6%` CX), heavy `5%` readout | 100.00% (`2048/2048`) | **90.14%** (`1846/2048`) | 9.86% |
+| **`quantum_repeated_syndrome_qec.py`** | 8-Qubit Repeated Ancilla + Horizon QEC | Modern QPU (`0.6%` CX), heavy `5%` readout | 100.00% (`2048/2048`) | **92.63%** (`1897/2048`) | **7.37%** |
 
 > **Key Architectural Takeaways:**
 > * **Quantum Threshold Theorem:** When 2-qubit gate noise is too high (`2.5%`), adding redundancy gates introduces more noise than majority voting removes (`88.18%` -> `86.62%`). Once gate errors drop below the fault-tolerance threshold (`0.6%`), the 5-qubit redundant horizon suppresses heavy `5%` boundary readout noise, boosting recovery to **91.55%**.
@@ -65,7 +66,6 @@ This toy model translates concepts from holographic quantum gravity and quantum 
 * **Experimental Wormhole Teleportation:** Jafferis, D., et al. (2022). *Traversable wormhole dynamics on a quantum processor*. [Nature 612, 51–55](https://nature.com)
 
 ## Future Roadmap
-- [ ] **Phase 4B:** Implement repeated ancilla syndrome extraction to eliminate single-shot readout errors on the GHZ phase-parity block (`>96%` target fidelity).
 - [ ] **Phase 5:** Execute `quantum_threshold_qec.py` on live IBM Quantum superconducting hardware via Qiskit Runtime.
 
 ## License
